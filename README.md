@@ -31,7 +31,7 @@ cd ~/ros2_ws && colcon build && source install/setup.bash
 ## Run (one terminal each)
 
 ```bash
-ros2 launch course_project sim_headless.launch.py
+ros2 launch course_project sim_gui.launch.py world:=world_1
 ros2 run my_package grader_w1
 ros2 run my_package my_mapper
 ros2 run my_package my_planner

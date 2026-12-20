@@ -211,7 +211,7 @@ class Mapper(Node):
 	# publish the map: 100 = occupied, 0 = free, -1 = unknown
 	def publish_map(self):
 		grid = np.full((self.H, self.W), -1, dtype=np.int8)
-		grid[self.map > 0.5] = 100
+		grid[self.map > 2.0] = 100
 		grid[self.map < -0.5] = 0
 
 		msg = OccupancyGrid()

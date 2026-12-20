@@ -24,11 +24,14 @@ class Planner(Node):
 	theta = 0.0
 
 	# a cylinder closer than this to a visited spot is already visited (m)
-	visit_radius = 0.5
+	# (bigger than the cylinder, because cylinders look a bit smeared on the map)
+	visit_radius = 0.8
 	# goal reached when the robot is closer than this (m)
 	reach_tol = 0.42
 	# cylinder radius (m)
 	cyl_radius = 0.1
+	# stay inside the arena (-10..10 m), with some margin
+	edge = 9.0
 
 	def __init__(self):
 		super().__init__('planner')
@@ -120,9 +123,15 @@ class Planner(Node):
 				best_d = d
 				goal = (cx, cy)
 
-		# nothing new on the map: go straight ahead
+		# nothing new on the map: go straight ahead,
+		# but if that is outside the arena go back to the middle
 		if goal is None:
-			return (self.x + 2.0*math.cos(self.theta), self.y + 2.0*math.sin(self.theta))
+			gx = self.x + 2.0*math.cos(self.theta)
+			gy = self.y + 2.0*math.sin(self.theta)
+			if abs(gx) > self.edge or abs(gy) > self.edge:
+				gx = 0.0
+				gy = 0.0
+			return (gx, gy)
 
 		# the cell is on the side of the cylinder facing us,
 		# so the center is a bit further away
