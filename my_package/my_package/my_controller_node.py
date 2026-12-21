@@ -9,7 +9,7 @@ from nav_msgs.msg import Odometry
 from sensor_msgs.msg import LaserScan
 
 #############################################
-# Controller for the final project
+# Controller
 # - gets the goal from the planner (my_planner) on 'goal'
 # - feedback linearization with lidar obstacle avoidance
 #
@@ -18,20 +18,20 @@ from sensor_msgs.msg import LaserScan
 class RobotController(Node):
 
 	# control parameters
-	v_max = 0.8          # max linear speed (m/s)
-	w_max = 1.35         # max angular speed (rad/s)
+	v_max = 0.6          # max linear speed (m/s)
+	w_max = 1.3          # max angular speed (rad/s)
 	k = 2.0              # gain
-	b = 0.20             # distance of the controlled point in front of the robot (m)
-	reach_tol = 0.34     # goal reached when closer than this (m)
+	b = 0.15             # distance of the controlled point in front of the robot (m)
+	#reach_tol = 0.05     # goal reached when closer than this (m), lowered when planner switched to drive-by
 
 	# obstacle avoidance parameters
-	r_clear = 0.27       # clearance kept from obstacles (m)
-	d_look = 0.90        # only look at obstacles closer than this (m)
-	goal_clear = 0.30    # ignore lidar points this close to the goal (m)
-	hysteresis = 0.35    # weight for keeping the previous heading
-	d_stop = 0.17        # stop if something in front is closer than this (m)
-	d_slow = 0.65        # start slowing down below this (m)
-	front_angle = math.radians(30)   # half width of the "front" cone
+	r_clear = 0.22       # clearance kept from obstacles (m)
+	d_look = 0.9        # only look at obstacles closer than this (m)
+	goal_clear = 0.05    # ignore lidar points this close to the goal (m), lowered when planner switched to drive-by
+	hysteresis = 0.8    # weight for keeping the previous heading
+	d_stop = 0.26        # stop if something in front is closer than this (m)
+	d_slow = 0.6        # start slowing down below this (m)
+	front_angle = math.radians(20)   # half width of the "front" cone
 	step = math.radians(5)           # spacing of the candidate headings
 
 	def __init__(self):
@@ -110,9 +110,9 @@ class RobotController(Node):
 	def compute_command(self, goal):
 
 		# goal reached
-		if self.distance(goal[0], goal[1], self.x, self.y) < self.reach_tol:
-			self.prev_heading = None
-			return 0.0, 0.0, True
+		#if self.distance(goal[0], goal[1], self.x, self.y) < self.reach_tol:
+		#	self.prev_heading = None
+		#	return 0.0, 0.0, True
 
 		# point in front of the robot
 		c = math.cos(self.theta)

@@ -9,11 +9,10 @@ from nav_msgs.msg import Odometry
 from nav_msgs.msg import OccupancyGrid
 
 #############################################
-# Planner for the final project
 # - reads the map from the mapper ('map')
 # - picks the closest obstacle that was not visited yet
 # - publishes it on 'goal' for the controller
-#
+
 #   ros2 run my_package my_planner
 #############################################
 class Planner(Node):
@@ -25,11 +24,13 @@ class Planner(Node):
 
 	# a cylinder closer than this to a visited spot is already visited (m)
 	# (bigger than the cylinder, because cylinders look a bit smeared on the map)
-	visit_radius = 0.74
+	visit_radius = 0.9
 	# goal reached when the robot is closer than this (m)
-	reach_tol = 0.34
+	reach_tol = 0.38
 	# cylinder radius (m)
 	cyl_radius = 0.1
+	# drive by: pass this far to the side of the cylinder center (m)
+	side = 0.365
 	# stay inside the arena (-10..10 m), with some margin
 	edge = 9.0
 
@@ -53,6 +54,7 @@ class Planner(Node):
 		# timers
 		timer_period = 0.2
 		self.timer = self.create_timer(timer_period, self.plan_callback)
+		
 
 	#############################################
 	# odometry: robot position and orientation
@@ -73,28 +75,61 @@ class Planner(Node):
 		self.x_min = msg.info.origin.position.x
 		self.y_min = msg.info.origin.position.y
 		self.grid = np.array(msg.data).reshape(msg.info.height, msg.info.width)
+		
 
 	def distance(self, x1, y1, x2, y2):
 		return math.sqrt((x1-x2)**2 + (y1-y2)**2)
+	
 
 	#############################################
 	# pick a goal and publish it, every 0.2 s
 	def plan_callback(self):
+	
 		if not self.have_odom or self.grid is None:
 			return
 
-		# did we reach the last goal? then it is visited
-		if self.goal is not None:
-			if self.distance(self.goal[0], self.goal[1], self.x, self.y) < self.reach_tol:
-				self.visited.append(self.goal)
-				self.get_logger().info('visited %d cylinders' % len(self.visited))
+		# mark any cylinder we came close to as visited
+		self.mark_visited()
 
 		self.goal = self.choose_goal()
 
+		# drive by: aim at a point next to the cylinder, not at the cylinder
+		gx = self.goal[0]
+		gy = self.goal[1]
+		a = math.atan2(gy - self.y, gx - self.x)
+		px = gx - self.side*math.sin(a)
+		py = gy + self.side*math.cos(a)
+
 		msg = Point()
-		msg.x = float(self.goal[0])
-		msg.y = float(self.goal[1])
+		msg.x = float(px)
+		msg.y = float(py)
 		self.publisher_.publish(msg)
+		
+	#############################################
+	# mark every obstacle close to the robot as visited
+	def mark_visited(self):
+		rows, cols = np.nonzero(self.grid == 100)
+
+		for k in range(len(rows)):
+			cx = self.x_min + (cols[k] + 0.5)*self.res
+			cy = self.y_min + (rows[k] + 0.5)*self.res
+
+			# close enough? (the cell is on the surface, the center is a bit further)
+			if self.distance(cx, cy, self.x, self.y) > self.reach_tol - self.cyl_radius:
+				continue
+
+			# already in the list?
+			old = False
+			for (vx, vy) in self.visited:
+				if self.distance(cx, cy, vx, vy) < self.visit_radius:
+					old = True
+			if old:
+				continue
+
+			# save the center of the cylinder
+			a = math.atan2(cy - self.y, cx - self.x)
+			self.visited.append((cx + self.cyl_radius*math.cos(a), cy + self.cyl_radius*math.sin(a)))
+			self.get_logger().info('visited %d cylinders' % len(self.visited))
 
 	#############################################
 	# goal = closest occupied cell that is not on a visited cylinder
