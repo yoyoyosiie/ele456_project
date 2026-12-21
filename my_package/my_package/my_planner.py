@@ -25,7 +25,7 @@ class Planner(Node):
 
 	# a cylinder closer than this to a visited spot is already visited (m)
 	# (bigger than the cylinder, because cylinders look a bit smeared on the map)
-	visit_radius = 0.7
+	visit_radius = 0.74
 	# goal reached when the robot is closer than this (m)
 	reach_tol = 0.34
 	# cylinder radius (m)

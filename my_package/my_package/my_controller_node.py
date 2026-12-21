@@ -29,8 +29,8 @@ class RobotController(Node):
 	d_look = 0.90        # only look at obstacles closer than this (m)
 	goal_clear = 0.30    # ignore lidar points this close to the goal (m)
 	hysteresis = 0.35    # weight for keeping the previous heading
-	d_stop = 0.2        # stop if something in front is closer than this (m)
-	d_slow = 0.7        # start slowing down below this (m)
+	d_stop = 0.17        # stop if something in front is closer than this (m)
+	d_slow = 0.65        # start slowing down below this (m)
 	front_angle = math.radians(30)   # half width of the "front" cone
 	step = math.radians(5)           # spacing of the candidate headings
 
