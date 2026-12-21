@@ -18,19 +18,19 @@ from sensor_msgs.msg import LaserScan
 class RobotController(Node):
 
 	# control parameters
-	v_max = 0.7          # max linear speed (m/s)
-	w_max = 2.0          # max angular speed (rad/s)
+	v_max = 0.8          # max linear speed (m/s)
+	w_max = 1.35         # max angular speed (rad/s)
 	k = 2.0              # gain
-	b = 0.15             # distance of the controlled point in front of the robot (m)
-	reach_tol = 0.42     # goal reached when closer than this (m)
+	b = 0.20             # distance of the controlled point in front of the robot (m)
+	reach_tol = 0.34     # goal reached when closer than this (m)
 
 	# obstacle avoidance parameters
 	r_clear = 0.27       # clearance kept from obstacles (m)
 	d_look = 0.90        # only look at obstacles closer than this (m)
 	goal_clear = 0.30    # ignore lidar points this close to the goal (m)
 	hysteresis = 0.35    # weight for keeping the previous heading
-	d_stop = 0.26        # stop if something in front is closer than this (m)
-	d_slow = 0.60        # start slowing down below this (m)
+	d_stop = 0.2        # stop if something in front is closer than this (m)
+	d_slow = 0.7        # start slowing down below this (m)
 	front_angle = math.radians(30)   # half width of the "front" cone
 	step = math.radians(5)           # spacing of the candidate headings
 
